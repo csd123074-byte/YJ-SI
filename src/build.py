@@ -10,11 +10,10 @@ r("im.src='PALS'","im.src='data:image/png;base64,"+base64.b64encode((A/'pals.png
 r('<style>','''<meta name="robots" content="noindex"><meta name="theme-color" content="#ffdcbd">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="pair-192.png"><link rel="apple-touch-icon" href="pair-180.png">
 <meta name="apple-mobile-web-app-title" content="공동가계부"><style>''')
-# light-dark()를 모르는 브라우저도 있어 미디어 쿼리로 바꾼다
-m=re.search(r':root\{color-scheme:light dark;(.*?)\}\n.*\n',s);v=re.findall(r'(--\w+):light-dark\((.*?),(.*?)\)',m[1])
-s=s.replace(m[0],':root{color-scheme:light dark;'+';'.join(f'{k}:{a}' for k,a,_ in v)+'}\n@media(prefers-color-scheme:dark){:root{'+';'.join(f'{k}:{b}' for k,_,b in v)+'}}\n')
+# 색은 light-dark(밝은 색,어두운 색)으로 적어 두고, 밝은 색은 늘, 어두운 색은 강제로 뒤집힌 화면(html.forced)에서만 쓴다
+m=re.search(r':root\{color-scheme:only light;(.*?)\}\n',s);v=re.findall(r'(--\w+):light-dark\((.*?),(.*?)\)',m[1])
 css=lambda n:';'.join(f'{x[0]}:{x[n]}' for x in v)
-r('</style>',f':root[data-theme=light]{{color-scheme:light;{css(1)}}}:root[data-theme=dark]{{color-scheme:dark;{css(2)}}}\n</style>')
+s=s.replace(m[0],f':root{{color-scheme:only light;{css(1)}}}\nhtml.forced{{color-scheme:dark;{css(2)}}}\n')
 r('</style>','''#setup{max-width:600px;padding-block:32px 80px}#setup>div{display:grid;gap:16px}#setup h2{font-size:28px}#setup ol{padding-left:22px;margin:0;display:grid;gap:14px}#setup a{color:var(--blue)}
 pre{background:var(--field);padding:12px;border-radius:18px;overflow-x:auto;font-size:13px;user-select:all}
 .file{position:relative;min-height:44px;display:grid;place-items:center;background:var(--field);border-radius:18px;font-family:'Jua','Pretendard Variable',sans-serif}.file{color:inherit;text-decoration:none}.file input{position:absolute;inset:0;opacity:0;height:100%}.file:focus-within{outline:2px solid var(--act)}
