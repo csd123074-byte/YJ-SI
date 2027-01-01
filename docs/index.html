@@ -202,7 +202,10 @@ const comma=e=>{const n=digits(e.value);e.value=n?n.toLocaleString('ko-KR'):''};
 const CATS={out:['식비','장보기','카페·간식','생활용품','주거·관리비','통신·구독','교통','의료','여가·여행','약속','경조사','기타'],in:['월급','용돈','부수입','환급','기타']};
 const PAYS=['신용카드','체크카드','현금','계좌이체','간편결제','상품권·포인트','기타'];
 // 할부도 산 날에 전체 금액을 적고, 개월 수는 표시만 한다
-const payText=e=>e.type==='out'&&e.pay?e.pay+(e.inst>1?` ${e.inst}개월 할부`:''):'';
+// 신용카드는 사람마다 따로 고른다. 카드 알림으로 적힌 것은 그 폰 주인의 카드로 본다
+const isCard=p=>/신용카드$/.test(p||''),pays=()=>[...members.map(m=>m.name+' 신용카드'),...PAYS];
+const payOf=e=>e.auto&&e.pay==='신용카드'&&mem(e.by)?nm(e.by)+' 신용카드':e.pay||'';
+const payText=e=>e.type==='out'&&e.pay?payOf(e)+(e.inst>1?` ${e.inst}개월 할부`:''):'';
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let db,dl,members=[],entries=[],conf={},got={},month=today().slice(0,7),sel=today(),last=today(),who='',cur=null,dayTouched=false,rows=[],timer,fixed=[],shops={},warned='',picked=false,busy=false,again=false,curX=null;
 
@@ -234,7 +237,7 @@ const ART={ // 분류: [바탕색, 24칸 그림]
  '간편결제':['#ffe89a','<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path class="n" d="M9.500 8.500l1.200 4 1.300-3.500 1.300 3.500 1.200-4M11 18.500h2"/>'],
  '상품권·포인트':['#ffcfe0','<path d="M3 7h18v3.500a1.800 1.800 0 0 0 0 3.500v3.500H3V14a1.800 1.800 0 0 0 0-3.500z"/><path class="n" d="M14.500 7.500v2M14.500 11.500v1.500M14.500 15v2"/>'],
  '기타':['#eadfd9','<path d="M12 3.500l2.500 5.300 5.800.7-4.300 4 1.100 5.800L12 16.500l-5.100 2.800L8 13.500l-4.300-4 5.800-.7z"/>']};
-const art=c=>{const [b,d]=Object.hasOwn(ART,c)?ART[c]:ART['기타'];return {b,h:`<svg viewBox="0 0 24 24">${d}</svg>`}};
+const art=c=>{if(isCard(c))c='신용카드';const [b,d]=Object.hasOwn(ART,c)?ART[c]:ART['기타'];return {b,h:`<svg viewBox="0 0 24 24">${d}</svg>`}};
 const face=(id,c)=>{const i=members.findIndex(m=>m.id===id),a=art(c);return `<span class="ic" style="background:${a.b}" aria-hidden="true">${a.h}<i class="who c${i<0?5:i%6}" style="font-style:normal">${esc([...nm(id)][0])}</i></span>`};
 const why=e=>({'permission-denied':'저장소가 접근을 막았어요. Firebase 규칙을 확인해 주세요.','resource-exhausted':'오늘 쓸 수 있는 무료 한도를 넘었어요. 내일 다시 시도해 주세요.'})[e?.code]||'저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.';
 const note=t=>{$('#note').hidden=!t;$('#note p').textContent=t||''};
@@ -301,7 +304,7 @@ function draw(){
   const cs=Object.entries(C).sort((a,b)=>b[1]-a[1]);
   return cs.map(([c,v])=>`<div class="cat"><span class="ic" style="background:${art(c).b}" aria-hidden="true">${art(c).h}</span><div><p><span>${esc(c)}</span><span class="num"><small>${Math.round(v/all*100)}%</small> <b>${won(v)}</b></span></p><div class="bar"><i style="width:${v/cs[0][1]*100}%"></i></div></div></div>`).join('')||`<p class="soft" style="margin-top:16px">${who?'이 달에는 해당하는 지출이 없어요.':none}</p>`};
  $('#cats').innerHTML=bars(e=>e.cat,'지출을 적으면 분류별로 모아 보여요.');
- $('#pays').innerHTML=bars(e=>e.pay||'안 적음','지출을 적으면 결제 방법별로 모아 보여요.');
+ $('#pays').innerHTML=bars(e=>payOf(e)||'안 적음','지출을 적으면 결제 방법별로 모아 보여요.');
  drawCmp();drawFix();drawDup();
 }
 function tab(){
@@ -347,7 +350,7 @@ function openFix(x){
  curX=x||null;$('#xdt').textContent=x?'고정지출 고치기':'고정지출 추가';$('#xx').hidden=$('#xh').hidden=!x;$('#xsf').hidden=!!x;$('#xf .err').textContent='';
  $('#xn').value=x?.memo||'';$('#xa').value=x?x.amount.toLocaleString('ko-KR'):'';
  $('#xdy').innerHTML=opts([...Array(31)].map((_,i)=>[i+1,dayName(i+1)]),x?.day||+today().slice(8));
- $('#xc').innerHTML=opts(same(CATS.out,x?.cat),x?.cat||'주거·관리비');$('#xp').innerHTML=opts(same(PAYS,x?.pay).concat([['','선택 안 함']]),x?x.pay||'':'계좌이체');
+ $('#xc').innerHTML=opts(same(CATS.out,x?.cat),x?.cat||'주거·관리비');$('#xp').innerHTML=opts(same(pays(),x?.pay).concat([['','선택 안 함']]),x?x.pay||'':'계좌이체');
  $('#xb').innerHTML=chips('xb',x?.by||(mem(store.get('by'))?store.get('by'):members[0].id));
  $(`#xf [name=xk][value=${x?.kind==='own'?'own':'joint'}]`).checked=true;$('#xf [name=xs][value=now]').checked=true;
  $('#xd').showModal();if(!x)$('#xn').focus();
@@ -413,17 +416,17 @@ function setType(t,cat){
  $('#cat').innerHTML=[...new Set([...CATS[t],...(cat?[cat]:[])])].map(c=>`<option>${esc(c)}</option>`).join('');if(cat)$('#cat').value=cat;
  $('#kf').hidden=$('#pf').hidden=t==='in';label();
 }
-function payUi(){const c=$('#pay').value==='신용카드',n=+$('#inst').value,a=digits($('#amt').value),h=c&&n>1&&a>0;
+function payUi(){const c=isCard($('#pay').value),n=+$('#inst').value,a=digits($('#amt').value),h=c&&n>1&&a>0;
  $('#nf1').hidden=!c;$('#ih').hidden=!h;if(h)$('#ih').textContent=`한 달에 약 ${won(a/n)}씩 ${n}개월`}
 const label=()=>$('#byl').textContent=val('type')==='in'?'받은 사람':val('kind')==='own'?'누구의 개인지출인가요?':'낸 사람';
 function openEd(e,f){
- cur=e?.id||null;f=f||{type:e?.type||'out',amount:e?.amount||0,cat:e?.cat,date:e?.date||sel||today(),memo:e?.memo||'',by:(e?.by&&owner(e))||(mem(store.get('by'))?store.get('by'):members[0].id),kind:e?.type==='out'&&!joint(e)?'own':'joint',pay:e?.type==='out'?e.pay||'':store.get('pay')??PAYS[0],inst:e?.inst||1};
+ cur=e?.id||null;f=f||{type:e?.type||'out',amount:e?.amount||0,cat:e?.cat,date:e?.date||sel||today(),memo:e?.memo||'',by:(e?.by&&owner(e))||(mem(store.get('by'))?store.get('by'):members[0].id),kind:e?.type==='out'&&!joint(e)?'own':'joint',pay:e?.type==='out'?payOf(e):store.get('pay')??PAYS[0],inst:e?.inst||1};
  dayTouched=!!(e||f.touched||f.date!==today());
  $('#edt').textContent=cur?'내역 고치기':'기록하기';$('#del').hidden=!cur;$('#ef .err').textContent='';warned='';picked=!!e;$('#mh').hidden=true;$('#ef .main').textContent='저장';
  $(`#ty [value=${f.type==='in'?'in':'out'}]`).checked=true;
  $('#by').innerHTML=chips('by',f.by);$(`#kd [value=${f.kind==='own'?'own':'joint'}]`).checked=true;
  setType(f.type,f.cat);$('#amt').value=f.amount?f.amount.toLocaleString('ko-KR'):'';$('#day').value=f.date;$('#memo').value=f.memo;
- $('#pay').innerHTML=opts(same(PAYS,f.pay).concat([['','선택 안 함']]),f.pay||'');
+ $('#pay').innerHTML=opts(same(pays(),f.pay).concat([['','선택 안 함']]),f.pay||'');
  $('#inst').innerHTML=opts([...new Set([1,2,3,4,5,6,7,8,9,10,11,12,18,24,36,+f.inst||1])].sort((a,b)=>a-b).map(n=>[n,n===1?'일시불':n+'개월']),f.inst||1);payUi();
  if(!$('#ed').open)$('#ed').showModal();if(!cur)$('#amt').focus();
 }
@@ -446,7 +449,7 @@ $('#ef').onsubmit=async ev=>{ev.preventDefault();
  if(!f.amount)return err.textContent='금액을 적어 주세요.',$('#amt').focus();
  if(!f.by)return err.textContent='사람을 골라 주세요.';
  if(f.type==='in')delete f.kind;
- if(f.type==='in'||!f.pay)delete f.pay;if(f.pay!=='신용카드'||f.inst<2)delete f.inst;
+ if(f.type==='in'||!f.pay)delete f.pay;if(!isCard(f.pay)||f.inst<2)delete f.inst;
  if(!dayTouched)f.date=today();
  for(const k of['auto','fix','nd'])if(old?.[k])f[k]=old[k];if(f.auto)f.lrn=true;
  const tw=(!old||old.amount!==f.amount||old.date!==f.date||old.type!==f.type)&&entries.find(e=>e.id!==cur&&near(e,f));
@@ -477,7 +480,7 @@ $('#gf').onsubmit=async ev=>{ev.preventDefault();const btn=$('#gf .main'),err=$(
   let n=Date.now();for(const r of keep){const m=mem(r.id);if(!r.id){const d=db.collection('members').doc();await d.set({name:r.name,at:n++});r.id=d.id}else if(m&&m.name!==r.name)await db.doc('members/'+r.id).set({name:r.name,at:m.at})}
   $('#sd').close();toast('설정을 저장했어요')}catch(x){err.textContent=why(x)}btn.disabled=false};
 $('#csv').onclick=async()=>{const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
- const R=[['날짜','종류','금액','분류','메모','사람','결제 방법','할부 개월'],...[...entries].sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(e=>[e.date,e.type==='in'?'수입':joint(e)?'공동지출':'개인지출',e.amount,e.cat,e.memo,nm(owner(e)),e.type==='out'?e.pay:'',e.inst>1?e.inst:''])];
+ const R=[['날짜','종류','금액','분류','메모','사람','결제 방법','할부 개월'],...[...entries].sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(e=>[e.date,e.type==='in'?'수입':joint(e)?'공동지출':'개인지출',e.amount,e.cat,e.memo,nm(owner(e)),e.type==='out'?payOf(e):'',e.inst>1?e.inst:''])];
  try{await dl.save({filename:`가계부-${today()}.csv`,data:'\ufeff'+R.map(r=>r.map(c).join(',')).join('\r\n')})}catch{$('#gf .err').textContent='파일을 저장하지 않았어요.'}};
 
 $('#sf').onsubmit=async ev=>{ev.preventDefault();const a=$('#s1').value.trim(),b=$('#s2').value.trim(),err=$('#sf .err'),btn=$('#sf button');
