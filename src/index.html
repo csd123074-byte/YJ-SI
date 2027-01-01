@@ -1,78 +1,87 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>함께 쓰는 가계부</title>
-<meta name="claude:search" content="여러 사람이 함께 쓰는 공유 가계부. 지출과 수입을 기록하고, 공동 지출과 각자의 개인 지출을 나누어 월별 합계, 예산, 분류별 금액을 본다. 노란 머리띠 아래 한 달 달력이 있고 날짜를 누르면 그날 내역이 나오는 화면. Shared household budget, couple expense tracker with joint and personal spending.">
+<meta name="claude:search" content="여러 사람이 함께 쓰는 공유 가계부. 지출과 수입을 기록하고, 공동 지출과 각자의 개인 지출을 나누어 월별 합계, 예산, 분류별 금액을 본다. 짙은 와인색 머리띠 아래 한 달 달력이 있고 날짜를 누르면 그날 내역이 나오는 화면. Shared household budget, couple expense tracker with joint and personal spending.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#171611);--ink:light-dark(#1b1a15,#f3f0e4);--soft:light-dark(#66624f,#b3ad98);--line:light-dark(#e4e1d6,#37342a);--field:light-dark(#f6f4ec,#24221b);--band:light-dark(#ffd02e,#e9b91c);--red:light-dark(#c9261c,#ff8a7d);--blue:light-dark(#1c50b8,#8db4ff)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151012);--ink:light-dark(#1d1719,#f4edef);--soft:light-dark(#75686c,#b3a4a9);--line:light-dark(#ece6e8,#33282c);--field:light-dark(#f6f2f3,#231b1e);--band:light-dark(#4a1528,#35101e);--acc:light-dark(#7a2140,#e59ab0);--onacc:light-dark(#fff,#2a0b17);--tint:light-dark(#f7e4e9,#4b2130);--undo:light-dark(#f2b8c6,#7a2140);--red:light-dark(#c2332b,#ff8f85);--blue:light-dark(#2b5bb5,#93b6ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
-h1,h2,h3,p{margin:0}h2{font-size:20px;line-height:1.3}
-button,input,select{font:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:8px;padding:0 14px;background:var(--field);cursor:pointer;font-weight:500}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h2{font-size:19px;line-height:1.3;font-weight:650}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:14px;padding:0 16px;background:var(--field);cursor:pointer;font-weight:550}
 button:disabled{opacity:.5}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 12px}
-.main{background:var(--ink);color:var(--bg);font-weight:700}
-.wrap{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{width:100%;min-height:50px;border:1px solid transparent;border-radius:14px;background:var(--field);padding:0 14px}
+::placeholder{color:var(--soft);opacity:1}
+.main{background:var(--acc);color:var(--onacc);font-weight:650;min-height:52px}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(20px,3vw)}
 .num{font-variant-numeric:tabular-nums}
-header{background:var(--band);color:#1b1a15;padding-block:14px 24px}
-header button{background:#1b1a1514}header :focus-visible{outline-color:#1b1a15}
+header{background:var(--band);color:#fff;padding-block:12px 28px}
+header button{background:none}header button:hover{background:#ffffff1a}header :focus-visible{outline-color:#fff}
 .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
-h1{font-size:20px;line-height:1.3}
-.month{display:flex;align-items:center;gap:4px;margin-top:14px}.month b{font-size:18px;min-width:7.2em;text-align:center}
-.month button{width:44px;padding:0}.month #now{width:auto;padding:0 12px;margin-left:6px}
-.sum{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 40px;align-items:end;margin-top:12px}
-#spent{font-size:clamp(38px,9vw,60px);font-weight:700;line-height:1.05;letter-spacing:-.02em}
-dl{margin:0;display:grid;gap:4px}dl div{display:flex;justify-content:space-between;border-bottom:1px solid #1b1a1540;padding-block:5px}dd{margin:0;font-weight:700}
-.bar{height:10px;border-radius:5px;background:var(--field);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
-header .bar{background:#1b1a1526;margin:16px 0 6px}header .bar i{background:#1b1a15}header .bar.over i{background:#c9261c}
-main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:28px 48px;padding-block:24px 110px;align-items:start}
-aside{display:grid;gap:32px}
-.tools{display:flex;gap:8px;flex-wrap:wrap}.tools input{flex:1 1 160px}
+h1{font-size:16px;line-height:1.3;font-weight:550;color:#f3d9e0}
+#set{margin-right:-12px;padding:0 12px;color:#f3d9e0}
+.month{display:flex;align-items:center;gap:2px;margin:8px 0 0 -12px}.month b{font-size:19px;font-weight:650;min-width:6.4em;text-align:center}
+.month button{width:44px;padding:0;display:grid;place-items:center}.month #now{width:auto;min-height:36px;padding:0 14px;margin-left:8px;border-radius:18px;background:#ffffff1f;font-size:14px}
+.month svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sum{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 40px;align-items:end;margin-top:18px}
+.sum p,dt{color:#e6c3cd;font-size:15px}
+#spent{font-size:clamp(40px,10vw,58px);font-weight:650;line-height:1.1;letter-spacing:-.035em;color:#fff}
+dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}dd{margin:2px 0 0;font-size:18px;font-weight:600}
+.bar{height:6px;border-radius:3px;background:var(--field);overflow:hidden}.bar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+header .bar{background:#ffffff26;margin:22px 0 8px}header .bar i{background:#f2b8c6}header .bar.over i{background:#ffd9a0}
+#bud p{font-size:15px;color:#f3d9e0}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:36px 56px;padding-block:24px 120px;align-items:start}
+aside{display:grid;gap:40px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}.tools input{flex:1 1 180px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;border:0;padding:0;margin:0}
 .chips label{position:relative;display:inline-flex}
 .chips input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}
-.chips span{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:1px solid var(--line)}
-.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.chips input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:16px;border-bottom:1px solid var(--line)}
-.cal>span{text-align:center;font-size:13px;padding-bottom:6px;color:var(--soft)}
-.cal button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:68px;padding:5px 0;background:none;border-top:1px solid var(--line);border-radius:0;font-size:12px;line-height:1.3;white-space:nowrap}
+.chips span,.chips button{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:22px;background:var(--field);color:var(--soft);font-weight:550}
+.chips input:checked+span{background:var(--acc);color:var(--onacc);font-weight:650}
+.chips input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 2px;margin-top:22px}
+.cal>span{text-align:center;font-size:13px;padding-bottom:4px;color:var(--soft)}
+.cal button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:66px;padding:5px 0;background:none;border-radius:14px;font-size:12px;font-weight:500;line-height:1.3;letter-spacing:-.03em;white-space:nowrap}
 .cal button:hover{background:var(--field)}
-.cal i{font-style:normal;font-size:14px;width:25px;height:25px;line-height:25px;border-radius:50%}
-.cal .su{color:var(--red)}.cal .sa{color:var(--blue)}.cal .now i{background:var(--ink);color:var(--bg)}
-.cal .sel,.cal .sel:hover{background:var(--band)}.cal .sel,.cal .sel :is(i,span){color:#1b1a15}.cal .sel.now i{background:#1b1a15;color:#fff}
-h3{display:flex;justify-content:space-between;font-size:15px;margin-top:22px;padding-bottom:6px;border-bottom:2px solid var(--ink)}h3 span{font-weight:500;color:var(--soft)}
-.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:62px;padding:8px 4px;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
-.item:hover{background:var(--field)}
-.item strong,.item small{display:block}.item small{font-size:14px;color:var(--soft)}
-.item>b{font-size:17px;white-space:nowrap}.in{color:var(--blue)}
-.who{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;flex:none}
-.c0{background:#1c50b8}.c1{background:#b3361f}.c2{background:#6b3fa0}.c3{background:#00695f}.c4{background:#8a4b00}.c5{background:#a3195b}
-.cat{margin-top:12px}.cat p{display:flex;justify-content:space-between;margin-bottom:4px}
-.soft{color:var(--soft);font-size:15px}.empty{padding:40px 0;text-align:center}
-#add{position:fixed;z-index:2;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:54px;padding:0 34px;font-size:17px;border-radius:27px;box-shadow:0 4px 16px #0005}
-dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(480px,100%);max-width:100%;max-height:94dvh;padding:20px;overflow:auto}
-dialog::backdrop{background:#000a}
-form{display:grid;gap:14px}.f{display:grid;gap:6px}.f>label,.f>b{font-size:14px;font-weight:500;color:var(--soft)}
-#amt{font-size:30px;font-weight:700;min-height:60px;text-align:right}
+.cal i{font-style:normal;font-size:15px;width:28px;height:28px;line-height:28px;border-radius:50%}
+.cal .su{color:var(--red)}.cal .sa{color:var(--blue)}.cal .sel,.cal .sel:hover{background:var(--tint)}.cal .sel i{font-weight:700}.cal .now i{background:var(--acc);color:var(--onacc);font-weight:700}
+h3{display:flex;justify-content:space-between;font-size:16px;font-weight:650;margin-top:28px;padding-bottom:6px}h3 span{font-weight:500;color:var(--soft)}
+.item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:68px;padding:10px 0;text-align:left;background:none;border-radius:0;border-top:1px solid var(--line);font-weight:400}
+.item:hover strong{color:var(--acc)}
+.item strong,.item small{display:block}.item strong{font-weight:600}.item small{font-size:14px;color:var(--soft)}
+.item>b{font-size:17px;font-weight:650;white-space:nowrap}.in{color:var(--blue)}
+.who{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;color:#fff;flex:none}
+.cj{background:var(--acc)}.c0{background:#2f5d7c}.c1{background:#a85a28}.c2{background:#4d6b52}.c3{background:#6a5490}.c4{background:#8a4a5f}.c5{background:#5c6068}
+.stack{display:flex;gap:3px;height:14px;margin:16px 0 8px}.stack i{border-radius:4px;min-width:4px}.stack:empty{background:var(--field);border-radius:4px}
+.leg{display:flex;align-items:center;gap:10px;padding:7px 0}.leg i{width:10px;height:10px;border-radius:50%}.leg b{margin-left:auto}
+.cat{margin-top:16px}.cat p{display:flex;justify-content:space-between;margin-bottom:6px}.cat b,.leg b{font-weight:600}
+.soft{color:var(--soft);font-size:15px}.empty{padding:32px 0;text-align:center}
+h3+.empty{border-top:1px solid var(--line)}
+#add{position:fixed;z-index:2;bottom:max(20px,env(safe-area-inset-bottom));right:max(20px,calc(50vw - 520px));min-height:56px;padding:0 28px 0 22px;font-size:17px;border-radius:28px;box-shadow:0 8px 24px #4a152840;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#add::before{content:"";width:16px;height:16px;background:linear-gradient(currentColor,currentColor) center/16px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 16px no-repeat}
+dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);width:min(480px,100%);max-width:100%;max-height:94dvh;padding:22px 20px;overflow:auto}
+dialog::backdrop{background:#1d0a12a6}
+dialog .x{background:none;color:var(--soft);margin-right:-12px}
+form{display:grid;gap:16px}.f{display:grid;gap:7px}.f>label,.f>b{font-size:14px;font-weight:550;color:var(--soft)}
+#amt{font-size:34px;font-weight:650;min-height:66px;text-align:right;letter-spacing:-.03em}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.err{color:var(--red);font-weight:500}.del{color:var(--red)}
+.err{color:var(--red);font-weight:550}.err:empty{display:none}.del{color:var(--red)}
 .mem{display:flex;gap:6px}.mem input{flex:1}
 #start{max-width:460px;margin:36px auto 80px;display:grid;gap:16px}#start h2{font-size:28px}
-#note{background:var(--red);color:var(--bg);padding:10px 0;font-weight:500}
-#toast{position:fixed;z-index:3;bottom:88px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 16px;min-height:52px}
-#toast button{background:none;text-decoration:underline;font-weight:700}
-@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:minmax(0,1fr);gap:8px}.sum dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.sum dl div{display:block}#fw{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:3px}#fw label{flex:none}dialog{margin:auto 0 0;border-radius:16px 16px 0 0}}
+#note{background:var(--tint);padding:12px 0;font-weight:550}
+#toast{position:fixed;z-index:3;bottom:92px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);border-radius:16px;padding:4px 8px 4px 20px;min-height:52px}
+#toast span{padding-right:12px}#toast button{background:none;font-weight:650;color:var(--undo)}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:minmax(0,1fr)}#fw{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 40px);margin-inline:-20px;padding:3px 20px;scrollbar-width:none}#fw label{flex:none}dialog{margin:auto 0 0;border-radius:24px 24px 0 0}}
 </style></head><body>
 <header><div class="wrap">
  <div class="row"><h1 id="name">함께 쓰는 가계부</h1><button id="set" hidden>설정</button></div>
  <div id="top" hidden>
-  <div class="month"><button id="prev" aria-label="이전 달">◀</button><b id="mon"></b><button id="next" aria-label="다음 달">▶</button><button id="now">이번 달</button></div>
+  <div class="month"><button id="prev" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="mon"></b><button id="next" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button id="now">이번 달</button></div>
   <div class="sum"><div><p>쓴 돈</p><p id="spent" class="num"></p></div>
   <dl class="num"><div><dt>들어온 돈</dt><dd id="got"></dd></div><div><dt>남은 돈</dt><dd id="left"></dd></div></dl></div>
   <div id="bud" hidden><div class="bar"><i></i></div><p class="num"></p></div>
@@ -184,7 +193,8 @@ function draw(){
  if(act)$$('.item').find(b=>b.dataset.id===act)?.focus();
  const S=[['공동',0],...members.map(m=>[m.name+' 개인',0])];
  for(const e of inM)if(e.type==='out'){const i=joint(e)?0:members.findIndex(m=>m.id===owner(e))+1;if(i||joint(e))S[i][1]+=e.amount}
- $('#split').innerHTML=S.map(([n,v])=>`<div class="cat"><p><span>${esc(n)}</span><b class="num">${won(v)}</b></p><div class="bar"><i style="width:${out?v/out*100:0}%"></i></div></div>`).join('');
+ const cl=i=>i?'c'+(i-1)%6:'cj';
+ $('#split').innerHTML=`<div class="stack" aria-hidden="true">${S.map(([,v],i)=>v?`<i class="${cl(i)}" style="flex:${v}"></i>`:'').join('')}</div>`+S.map(([n,v],i)=>`<p class="leg"><i class="${cl(i)}"></i>${esc(n)}<b class="num">${won(v)}</b></p>`).join('');
  const C={};for(const e of inM)if(e.type==='out'&&fits(e))C[e.cat]=(C[e.cat]||0)+e.amount;
  const cs=Object.entries(C).sort((a,b)=>b[1]-a[1]);
  $('#cats').innerHTML=cs.map(([c,v])=>`<div class="cat"><p><span>${esc(c)}</span><b class="num">${won(v)}</b></p><div class="bar"><i style="width:${v/cs[0][1]*100}%"></i></div></div>`).join('')||'<p class="soft">지출을 적으면 분류별로 모아 보여요.</p>';
