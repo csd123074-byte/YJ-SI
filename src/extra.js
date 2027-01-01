@@ -1,7 +1,9 @@
 // 설치형 웹앱에만 있는 설정: 초대 코드, CSV 가져오기, 연결 끊기
 addEventListener('latefail',e=>toast(why(e.detail)));
-$('#inv').onclick=async()=>{try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({text:window.CODE});else{await navigator.clipboard.writeText(window.CODE);$('#inv').textContent='초대 코드를 복사했어요'}}catch(e){if(e?.name!=='AbortError')$('#gf .err').textContent='초대 코드: '+window.CODE}};
-$('#out').onclick=()=>{if(confirm('이 기기에서 연결을 끊을까요? 내역은 지워지지 않지만, 다시 들어오려면 초대 코드가 필요해요.')){localStorage.removeItem('home');location.reload()}};
+{const A=window.GagyebuApp,k=$('#apk'),t=$('#apkt'),now=()=>t.textContent=A.status()+(A.version()<APPV?' 새 버전이 있어요. 아래에서 받아 설치하세요.':'');
+ if(A){$('#apn').hidden=!(A.version()<APPV);k.hidden=true;$('#alm').hidden=false;$('#alm').onclick=()=>A.openAlarm();$('#set').addEventListener('click',now);document.addEventListener('visibilitychange',now);now()}}
+$('#inv').onclick=async()=>{try{if(window.GagyebuApp)window.GagyebuApp.share(window.CODE);else if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({text:window.CODE});else{await navigator.clipboard.writeText(window.CODE);$('#inv').textContent='초대 코드를 복사했어요'}}catch(e){if(e?.name!=='AbortError')$('#gf .err').textContent='초대 코드: '+window.CODE}};
+$('#out').onclick=()=>{if(confirm('이 기기에서 연결을 끊을까요? 내역은 지워지지 않지만, 다시 들어오려면 초대 코드가 필요해요.')){window.GagyebuApp?.connect('');localStorage.removeItem('home');location.reload()}};
 function parseCsv(t){const R=[[]];let v='',q=false;t=t.replace(/^\ufeff/,'');
  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
   else if(c==='"')q=true;else if(c===','){R.at(-1).push(v);v=''}else if(c==='\n'){R.at(-1).push(v);v='';R.push([])}else if(c!=='\r')v+=c}

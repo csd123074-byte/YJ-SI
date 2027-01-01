@@ -9,6 +9,7 @@
 
 ## 카드 알림 자동 기록 (안드로이드)
 
-`android/`는 카드 결제 알림을 읽어 가계부에 적는 도우미 앱이고, 만든 파일은 `docs/gagyebu-alrim.apk`입니다.
+`android/`는 가계부 화면(웹앱)과 카드 알림 자동 기록을 한데 담은 안드로이드 앱이고, 만든 파일은 `docs/gagyebu-alrim.apk`입니다.
+가계부 화면은 웹앱을 불러오므로 `src/`만 바꿨을 때는 앱을 다시 설치하지 않아도 됩니다. `android/`를 바꾸면 매니페스트의 versionCode를 올리고, 설정 화면에 새 버전 안내가 나옵니다.
 읽는 규칙은 `Parser.java`, 예시 확인은 `android/test/ParserCheck.java`에 있습니다.
 만들 때는 `android/build.sh`를 씁니다. 서명 키는 저장소에 올리지 않으며, 키가 바뀌면 폰에서 앱을 지우고 다시 설치해야 합니다.

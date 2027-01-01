@@ -60,10 +60,18 @@ public class AppTest {
     static void walk(View v, StringBuilder b) { if (v instanceof TextView) b.append(((TextView) v).getText()).append(" / "); if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) walk(((ViewGroup) v).getChildAt(i), b); }
     @Test public void 화면() throws Exception {
         s.p.edit().clear().commit();
-        MainActivity m = Robolectric.buildActivity(MainActivity.class).setup().get();
-        assertTrue(m.status.getText().toString().contains("연결"));
-        m.code.setText("엉터리"); m.connect(); assertTrue(m.status.getText().toString().contains("맞지 않아요"));
-        m.code.setText("demo-gagyebu." + H); m.connect(); for (int i = 0; i < 50 && m.who.getChildCount() == 0; i++) { Thread.sleep(100); org.robolectric.shadows.ShadowLooper.idleMainLooper(); }
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get(); org.robolectric.shadows.ShadowWebView w = Shadows.shadowOf(a.web);
+        assertEquals(MainActivity.URL, w.getLastLoadedUrl());
+        assertTrue(MainActivity.ours(MainActivity.URL + "#analysis")); assertFalse(MainActivity.ours("https://console.firebase.google.com/"));
+        assertTrue(w.getWebViewClient().shouldOverrideUrlLoading(a.web, "https://console.firebase.google.com/")); assertEquals(Intent.ACTION_VIEW, Shadows.shadowOf(a).getNextStartedActivity().getAction());
+        MainActivity.Bridge b = a.new Bridge(); assertEquals("", b.code()); assertTrue(b.status().contains("연결"));
+        b.connect("demo-gagyebu." + H); assertEquals("demo-gagyebu." + H, b.code()); assertTrue(b.status().contains("누구"));
+        s.p.edit().putString("by", "me1").commit(); b.connect("demo-gagyebu." + H); assertEquals("me1", s.by()); // 같은 가계부면 설정을 지킨다
+        b.connect(""); assertEquals("", b.code()); assertEquals("", s.by()); b.connect("demo-gagyebu." + H);
+        b.openAlarm(); assertEquals(AlarmActivity.class.getName(), Shadows.shadowOf(a).getNextStartedActivity().getComponent().getClassName());
+        b.share("코드"); assertEquals(Intent.ACTION_CHOOSER, Shadows.shadowOf(a).getNextStartedActivity().getAction());
+        b.save("gagyebu.csv", "가,나"); org.robolectric.shadows.ShadowLooper.idleMainLooper(); assertEquals(Intent.ACTION_CREATE_DOCUMENT, Shadows.shadowOf(a).getNextStartedActivity().getAction());
+        AlarmActivity m = Robolectric.buildActivity(AlarmActivity.class).setup().get(); for (int i = 0; i < 50 && m.who.getChildCount() == 0; i++) { Thread.sleep(100); org.robolectric.shadows.ShadowLooper.idleMainLooper(); }
         ((RadioButton) m.who.getChildAt(0)).setChecked(true); assertEquals("me1", s.by());
         m.sample.setText("승인 12,000원 3개월 스타벅스"); m.tryParse(); System.out.println(m.tried.getText());
         m.sample.setText("승인 12,000원 3개월 스타벅스");
@@ -71,6 +79,6 @@ public class AppTest {
         ViewGroup sc = (ViewGroup) ((ViewGroup) m.findViewById(android.R.id.content)).getChildAt(0); View v = sc.getChildAt(0);
         v.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), 0); v.layout(0, 0, 720, v.getMeasuredHeight());
         android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(720, v.getMeasuredHeight(), android.graphics.Bitmap.Config.ARGB_8888); android.graphics.Canvas cv = new android.graphics.Canvas(bm); cv.drawColor(0xfffffaf5); v.draw(cv);
-        StringBuilder b = new StringBuilder(); walk(m.getWindow().getDecorView(), b); System.out.println(b);
+        StringBuilder sb = new StringBuilder(); walk(m.getWindow().getDecorView(), sb); System.out.println(sb);
     }
 }

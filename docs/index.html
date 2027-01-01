@@ -100,7 +100,7 @@ form{display:grid;gap:13px}.f{display:grid;gap:7px}.f>label,.f>b{font-size:14px;
 html.forced{--acc:#b2561f!important;--onacc:#fff6ee!important}html.forced #add::before{color:#ffb57d}html.forced .c0{background:#4a7ea3}html.forced .c1{background:#a8546c}html.forced .c2{background:#4f8040}html.forced .c3{background:#7a62a8}html.forced .c4{background:#8f6d14}html.forced .c5{background:#7b6f68}
 #setup{max-width:600px;padding-block:32px 80px}#setup>div{display:grid;gap:16px}#setup h2{font-size:28px}#setup ol{padding-left:22px;margin:0;display:grid;gap:14px}#setup a{color:var(--blue)}
 pre{background:var(--field);padding:12px;border-radius:18px;overflow-x:auto;font-size:13px;user-select:all}
-.file{position:relative;min-height:44px;display:grid;place-items:center;background:var(--field);border-radius:18px;font-family:'Jua','Pretendard Variable',sans-serif}.file{color:inherit;text-decoration:none}.file input{position:absolute;inset:0;opacity:0;height:100%}.file:focus-within{outline:2px solid var(--act)}
+.file{position:relative;min-height:44px;display:grid;place-items:center;background:var(--field);border-radius:18px;font-family:'Jua','Pretendard Variable',sans-serif}.file{color:inherit;text-decoration:none}.file[hidden]{display:none}.file input{position:absolute;inset:0;opacity:0;height:100%}.file:focus-within{outline:2px solid var(--act)}
 </style>
 <script>(()=>{ // 늘 밝은 화면으로 보인다(only light). 그래도 색을 강제로 뒤집는 브라우저에서만 따로 맞춘 어두운 색을 쓴다
  const h=document.documentElement,look=()=>{const d=document.createElement('div');d.style.cssText='display:none;background-color:canvas';h.classList.remove('forced');h.append(d);
@@ -165,7 +165,7 @@ pre{background:var(--field);padding:12px;border-radius:18px;overflow-x:auto;font
  <button type="button" id="csv" hidden>전체 내역 CSV로 받기</button>
  <label class="file">CSV에서 내역 가져오기<input id="imp" type="file" accept=".csv,text/csv"></label>
  <button type="button" id="inv">배우자에게 초대 코드 보내기</button><p class="soft">코드를 아는 사람은 누구나 가계부를 보고 고칠 수 있어요. 배우자에게만 보내고, 폰을 바꿀 때를 위해 따로 보관해 두세요.</p>
- <a class="file" id="apk" href="gagyebu-alrim.apk" download>카드 알림 자동 기록 앱 받기 (안드로이드)</a><p class="soft">카드 결제 알림을 읽어 자동으로 적어 주는 도우미 앱이에요. 설치한 뒤 초대 코드를 넣으세요.</p>
+ <button type="button" id="alm" hidden>카드 알림 자동 기록</button><a class="file" id="apk" href="gagyebu-alrim.apk" download>안드로이드 앱 받기</a><p class="soft" id="apkt">가계부와 카드 알림 자동 기록이 함께 들어 있는 앱이에요. 설치한 뒤 초대 코드를 넣으세요.</p><a class="file" id="apn" href="gagyebu-alrim.apk" hidden>새 버전 받기</a>
  <button type="button" id="out" class="del">이 기기에서 연결 끊기</button></form></dialog>
 
 <script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="boot.js"></script>
@@ -393,8 +393,10 @@ async function start(s){
 }
 // 설치형 웹앱에만 있는 설정: 초대 코드, CSV 가져오기, 연결 끊기
 addEventListener('latefail',e=>toast(why(e.detail)));
-$('#inv').onclick=async()=>{try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({text:window.CODE});else{await navigator.clipboard.writeText(window.CODE);$('#inv').textContent='초대 코드를 복사했어요'}}catch(e){if(e?.name!=='AbortError')$('#gf .err').textContent='초대 코드: '+window.CODE}};
-$('#out').onclick=()=>{if(confirm('이 기기에서 연결을 끊을까요? 내역은 지워지지 않지만, 다시 들어오려면 초대 코드가 필요해요.')){localStorage.removeItem('home');location.reload()}};
+{const A=window.GagyebuApp,k=$('#apk'),t=$('#apkt'),now=()=>t.textContent=A.status()+(A.version()<3?' 새 버전이 있어요. 아래에서 받아 설치하세요.':'');
+ if(A){$('#apn').hidden=!(A.version()<3);k.hidden=true;$('#alm').hidden=false;$('#alm').onclick=()=>A.openAlarm();$('#set').addEventListener('click',now);document.addEventListener('visibilitychange',now);now()}}
+$('#inv').onclick=async()=>{try{if(window.GagyebuApp)window.GagyebuApp.share(window.CODE);else if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({text:window.CODE});else{await navigator.clipboard.writeText(window.CODE);$('#inv').textContent='초대 코드를 복사했어요'}}catch(e){if(e?.name!=='AbortError')$('#gf .err').textContent='초대 코드: '+window.CODE}};
+$('#out').onclick=()=>{if(confirm('이 기기에서 연결을 끊을까요? 내역은 지워지지 않지만, 다시 들어오려면 초대 코드가 필요해요.')){window.GagyebuApp?.connect('');localStorage.removeItem('home');location.reload()}};
 function parseCsv(t){const R=[[]];let v='',q=false;t=t.replace(/^\ufeff/,'');
  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
   else if(c==='"')q=true;else if(c===','){R.at(-1).push(v);v=''}else if(c==='\n'){R.at(-1).push(v);v='';R.push([])}else if(c!=='\r')v+=c}

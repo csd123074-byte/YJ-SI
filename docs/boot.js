@@ -22,9 +22,13 @@ async function join(t,form){
  b.disabled=true;err.textContent='연결하는 중이에요';
  try{await open(t,true);ls.set('home',t.p+'.'+t.h);location.reload()}catch(e){err.textContent=tell(e);b.disabled=false}
 }
-window.CODE=ls.get('home');
+// 안드로이드 앱 안에서 열리면 카드 알림 기록과 같은 가계부를 쓴다
+const A=window.GagyebuApp;
+if(A&&!parse(ls.get('home'))&&parse(A.code()))ls.set('home',A.code());
+window.CODE=ls.get('home');if(A&&parse(window.CODE))A.connect(window.CODE);
 const ready=new Promise(r=>done=r);
 async function save({filename,data}){
+ if(A)return A.save(filename.replace('가계부','gagyebu'),data);
  const file=new File([data],filename.replace('가계부','gagyebu'),{type:'text/csv'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))return navigator.share({files:[file]});
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);

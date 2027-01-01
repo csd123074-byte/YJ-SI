@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.gagyebu.alrim"
-    android:versionCode="2" android:versionName="1.1">
+    android:versionCode="3" android:versionName="2.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- 어떤 앱의 알림을 읽을지 고르는 목록에 쓴다 -->
     <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent></queries>
-    <application android:label="공동가계부 알림 도우미" android:icon="@mipmap/icon" android:allowBackup="false" android:theme="@style/App">
-        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
+    <application android:label="공동가계부" android:icon="@mipmap/icon" android:allowBackup="false" android:theme="@style/App">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
-        <service android:name=".Listener" android:exported="true" android:label="공동가계부 알림 도우미"
+        <activity android:name=".AlarmActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <service android:name=".Listener" android:exported="true" android:label="공동가계부"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
         </service>
