@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>함께 쓰는 가계부</title>
-<meta name="claude:search" content="여러 사람이 함께 쓰는 공유 가계부. 지출과 수입을 기록하고, 공동 지출과 각자의 개인 지출을 나누어 월별 합계, 예산, 분류별 금액을 본다. 통장을 닮은 노란 머리띠에 날짜별 내역이 이어지는 화면. Shared household budget, couple expense tracker with joint and personal spending.">
+<meta name="claude:search" content="여러 사람이 함께 쓰는 공유 가계부. 지출과 수입을 기록하고, 공동 지출과 각자의 개인 지출을 나누어 월별 합계, 예산, 분류별 금액을 본다. 노란 머리띠 아래 한 달 달력이 있고 날짜를 누르면 그날 내역이 나오는 화면. Shared household budget, couple expense tracker with joint and personal spending.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -39,6 +39,13 @@ aside{display:grid;gap:32px}
 .chips span{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:1px solid var(--line)}
 .chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .chips input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:16px;border-bottom:1px solid var(--line)}
+.cal>span{text-align:center;font-size:13px;padding-bottom:6px;color:var(--soft)}
+.cal button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:68px;padding:5px 0;background:none;border-top:1px solid var(--line);border-radius:0;font-size:12px;line-height:1.3;white-space:nowrap}
+.cal button:hover{background:var(--field)}
+.cal i{font-style:normal;font-size:14px;width:25px;height:25px;line-height:25px;border-radius:50%}
+.cal .su{color:var(--red)}.cal .sa{color:var(--blue)}.cal .now i{background:var(--ink);color:var(--bg)}
+.cal .sel,.cal .sel:hover{background:var(--band)}.cal .sel,.cal .sel :is(i,span){color:#1b1a15}.cal .sel.now i{background:#1b1a15;color:#fff}
 h3{display:flex;justify-content:space-between;font-size:15px;margin-top:22px;padding-bottom:6px;border-bottom:2px solid var(--ink)}h3 span{font-weight:500;color:var(--soft)}
 .item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:62px;padding:8px 4px;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
 .item:hover{background:var(--field)}
@@ -60,7 +67,7 @@ form{display:grid;gap:14px}.f{display:grid;gap:6px}.f>label,.f>b{font-size:14px;
 #note{background:var(--red);color:var(--bg);padding:10px 0;font-weight:500}
 #toast{position:fixed;z-index:3;bottom:88px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 16px;min-height:52px}
 #toast button{background:none;text-decoration:underline;font-weight:700}
-@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:minmax(0,1fr)}dialog{margin:auto 0 0;border-radius:16px 16px 0 0}}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:minmax(0,1fr);gap:8px}.sum dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.sum dl div{display:block}#fw{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:3px}#fw label{flex:none}dialog{margin:auto 0 0;border-radius:16px 16px 0 0}}
 </style></head><body>
 <header><div class="wrap">
  <div class="row"><h1 id="name">함께 쓰는 가계부</h1><button id="set" hidden>설정</button></div>
@@ -78,7 +85,7 @@ form{display:grid;gap:14px}.f{display:grid;gap:6px}.f>label,.f>b{font-size:14px;
  <div class="f"><label for="s2">함께 쓰는 사람</label><input id="s2" maxlength="12"></div>
  <p class="err" role="alert"></p><button class="main">가계부 시작하기</button></form></section>
 <main class="wrap" id="app" hidden>
- <section><div class="tools"><input id="q" type="search" placeholder="모든 달에서 찾기" aria-label="내역 찾기"><fieldset class="chips" id="fw" aria-label="공동과 개인으로 보기"></fieldset></div><div id="list"></div></section>
+ <section><div class="tools"><input id="q" type="search" placeholder="모든 달에서 찾기" aria-label="내역 찾기"><fieldset class="chips" id="fw" aria-label="공동과 개인으로 보기"></fieldset></div><div id="cal" class="cal num" aria-label="달력에서 날짜 고르기"></div><div id="list"></div></section>
  <aside><section><h2>공동과 개인</h2><div id="split"></div></section><section><h2>어디에 썼나</h2><div id="cats"></div></section></aside>
 </main>
 <button id="add" class="main" hidden>기록하기</button>
@@ -114,7 +121,7 @@ const digits=s=>Number(String(s).replace(/\D/g,'').slice(0,11));
 const comma=e=>{const n=digits(e.value);e.value=n?n.toLocaleString('ko-KR'):''};
 const CATS={out:['식비','장보기','카페·간식','생활용품','주거·관리비','통신·구독','교통','의료','여가·여행','약속','경조사','기타'],in:['월급','용돈','부수입','환급','기타']};
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-let db,dl,members=[],entries=[],conf={},got={},month=today().slice(0,7),who='',cur=null,dayTouched=false,rows=[],timer;
+let db,dl,members=[],entries=[],conf={},got={},month=today().slice(0,7),sel=today(),last=today(),who='',cur=null,dayTouched=false,rows=[],timer;
 
 const mem=id=>members.find(m=>m.id===id);
 const nm=id=>mem(id)?.name||'나간 사람';
@@ -130,6 +137,18 @@ $('#toast button').onclick=async()=>{$('#toast').hidden=true;try{await undo?.()}
 const joint=e=>e.kind?e.kind==='joint':e.among?.length!==1;
 const owner=e=>!e.kind&&e.type==='out'&&!joint(e)?e.among[0]:e.by;
 const fits=e=>!who||e.type==='out'&&(who==='joint'?joint(e):!joint(e)&&owner(e)===who);
+// 달력 칸이 좁아 10만 원부터는 만 단위로 줄인다
+const tiny=n=>n<100000?n.toLocaleString('ko-KR'):(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만';
+function drawCal(E){
+ const [y,m]=month.split('-').map(Number),by={},T=today(),had=document.activeElement?.dataset?.d;
+ for(const e of E){const o=by[e.date]||={in:0,out:0};o[e.type]+=e.amount}
+ const wc=w=>w===0?'su':w===6?'sa':'';
+ let h=[...'일월화수목금토'].map((d,i)=>`<span class="${wc(i)}">${d}</span>`).join('');
+ for(let d=1,w=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();d<=n;d++,w=(w+1)%7){
+  const k=month+'-'+pad(d),o=by[k]||{in:0,out:0};
+  h+=`<button data-d="${k}" ${d===1?`style="grid-column-start:${w+1}"`:''} class="${k===sel?'sel ':''}${k===T?'now':''}" aria-pressed="${k===sel}" aria-label="${m}월 ${d}일${o.out?', 지출 '+won(o.out):''}${o.in?', 수입 '+won(o.in):''}"><i class="${wc(w)}">${d}</i>${o.out?`<span>${tiny(o.out)}</span>`:''}${o.in?`<span class="in">+${tiny(o.in)}</span>`:''}</button>`}
+ $('#cal').innerHTML=h;if(had)$$('#cal button').find(b=>b.dataset.d===had)?.focus();
+}
 function item(e){
  const t=e.memo||e.cat,s=[e.memo&&e.cat,e.type==='out'?(joint(e)?'공동':'개인'):'수입',nm(owner(e))].filter(Boolean).join(', ');
  return `<button class="item" data-id="${esc(e.id)}">${face(owner(e))}<span><strong>${esc(t)}</strong><small>${esc(s)}</small></span><b class="num ${e.type==='in'?'in':''}">${e.type==='in'?'+':''}${won(e.amount)}</b></button>`;
@@ -153,12 +172,14 @@ function draw(){
  if($('#fw').dataset.k!==fk){$('#fw').dataset.k=fk;$('#fw').innerHTML=[{id:'',name:'전체'},{id:'joint',name:'공동'},...members.map(m=>({id:m.id,name:m.name+' 개인'}))].map(m=>`<label><input type="radio" name="fw" value="${esc(m.id)}" ${m.id===who?'checked':''}><span>${esc(m.name)}</span></label>`).join('')}
  const q=$('#q').value.trim().toLowerCase();
  let L=(q?entries.filter(e=>[e.memo,e.cat,nm(owner(e)),e.type==='out'?(joint(e)?'공동':'개인'):'수입',e.amount].join(' ').toLowerCase().includes(q)):inM).filter(fits);
+ $('#cal').hidden=!!q;if(!q){drawCal(L);if(sel)L=L.filter(e=>e.date===sel)}
+ $('#add').textContent=sel&&sel!==today()?`${+sel.slice(5,7)}월 ${+sel.slice(8)}일에 기록하기`:'기록하기';
  L.sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
  const cut=L.length>300;L=L.slice(0,300);
- const days=new Map;for(const e of L)days.has(e.date)?days.get(e.date).push(e):days.set(e.date,[e]);
+ const days=new Map;if(sel&&!q&&!L.length)days.set(sel,[]);for(const e of L)days.has(e.date)?days.get(e.date).push(e):days.set(e.date,[e]);
  const act=document.activeElement?.dataset?.id;
  $('#list').innerHTML=[...days].map(([d,es])=>{const [Y,M,D]=d.split('-').map(Number),o=sum(es,'out');
-  return `<h3>${q?Y+'년 ':''}${M}월 ${D}일 ${'일월화수목금토'[new Date(Y,M-1,D).getDay()]}요일<span class="num">${o?won(o):''}</span></h3>`+es.map(item).join('')}).join('')
+  return `<h3>${q?Y+'년 ':''}${M}월 ${D}일 ${'일월화수목금토'[new Date(Y,M-1,D).getDay()]}요일<span class="num">${o?won(o):''}</span></h3>`+(es.map(item).join('')||`<p class="soft empty">${who?'조건에 맞는 내역이 없어요.':'이날은 내역이 없어요.'}</p>`)}).join('')
   +(cut?'<p class="soft empty">최근 300건까지만 보여요.</p>':'')||`<p class="soft empty">${q||who?'조건에 맞는 내역이 없어요.':'이 달에는 아직 내역이 없어요.<br>아래 기록하기를 눌러 첫 내역을 적어 보세요.'}</p>`;
  if(act)$$('.item').find(b=>b.dataset.id===act)?.focus();
  const S=[['공동',0],...members.map(m=>[m.name+' 개인',0])];
@@ -168,8 +189,12 @@ function draw(){
  const cs=Object.entries(C).sort((a,b)=>b[1]-a[1]);
  $('#cats').innerHTML=cs.map(([c,v])=>`<div class="cat"><p><span>${esc(c)}</span><b class="num">${won(v)}</b></p><div class="bar"><i style="width:${v/cs[0][1]*100}%"></i></div></div>`).join('')||'<p class="soft">지출을 적으면 분류별로 모아 보여요.</p>';
 }
-const step=n=>{const [y,m]=month.split('-').map(Number),d=new Date(y,m-1+n,1);month=d.getFullYear()+'-'+pad(d.getMonth()+1);draw()};
-$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#now').onclick=()=>{month=today().slice(0,7);draw()};
+const step=n=>{const [y,m]=month.split('-').map(Number),d=new Date(y,m-1+n,1);month=d.getFullYear()+'-'+pad(d.getMonth()+1);sel=today().startsWith(month)?today():'';draw()};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#now').onclick=()=>{month=today().slice(0,7);sel=today();draw()};
+// 고른 날짜를 한 번 더 누르면 그 달 전체 내역을 보여 준다
+$('#cal').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=sel===b.dataset.d?'':b.dataset.d;draw()};
+// 앱을 켜 둔 채 날이 바뀌면 오늘로 옮긴다
+document.addEventListener('visibilitychange',()=>{const t=today();if(document.hidden||t===last)return;if(sel===last){sel=t;month=t.slice(0,7)}last=t;draw()});
 $('#q').oninput=draw;$('#fw').onchange=e=>{who=e.target.value;draw()};
 
 // 기록 창
@@ -180,8 +205,8 @@ function setType(t,cat){
 }
 const label=()=>$('#byl').textContent=val('type')==='in'?'받은 사람':val('kind')==='own'?'누구의 개인지출인가요?':'낸 사람';
 function openEd(e,f){
- cur=e?.id||null;f=f||{type:e?.type||'out',amount:e?.amount||0,cat:e?.cat,date:e?.date||today(),memo:e?.memo||'',by:(e?.by&&owner(e))||(mem(store.get('by'))?store.get('by'):members[0].id),kind:e?.type==='out'&&!joint(e)?'own':'joint'};
- dayTouched=!!(e||f.touched);
+ cur=e?.id||null;f=f||{type:e?.type||'out',amount:e?.amount||0,cat:e?.cat,date:e?.date||sel||today(),memo:e?.memo||'',by:(e?.by&&owner(e))||(mem(store.get('by'))?store.get('by'):members[0].id),kind:e?.type==='out'&&!joint(e)?'own':'joint'};
+ dayTouched=!!(e||f.touched||f.date!==today());
  $('#edt').textContent=cur?'내역 고치기':'기록하기';$('#del').hidden=!cur;$('#ef .err').textContent='';
  $(`#ty [value=${f.type==='in'?'in':'out'}]`).checked=true;
  const ch=(t,n,on)=>members.map(m=>`<label><input type="${t}" name="${n}" value="${esc(m.id)}" ${on(m.id)?'checked':''}><span>${esc(m.name)}</span></label>`).join('');
@@ -208,7 +233,7 @@ $('#ef').onsubmit=async ev=>{ev.preventDefault();
  if(!dayTouched)f.date=today();
  f.at=old?.at||Date.now();btn.disabled=true;err.textContent='';
  const ref=cur?db.doc('entries/'+cur):db.collection('entries').doc();
- try{await ref.set(f);store.set('by',f.by);month=f.date.slice(0,7);$('#ed').close();draw();old?toast('고쳤어요',()=>ref.set(body(old))):toast(`${won(f.amount)} 기록했어요`,()=>ref.delete())}
+ try{await ref.set(f);store.set('by',f.by);month=f.date.slice(0,7);sel=f.date;$('#ed').close();draw();old?toast('고쳤어요',()=>ref.set(body(old))):toast(`${won(f.amount)} 기록했어요`,()=>ref.delete())}
  catch(x){err.textContent=why(x)}btn.disabled=false};
 
 // 설정 창
@@ -240,9 +265,9 @@ $('#sf').onsubmit=async ev=>{ev.preventDefault();const a=$('#s1').value.trim(),b
   await Promise.all(all.map(([d,name],i)=>d.set({name,at:t+i})));store.set('by',r.id);$('#sf').reset()}catch(x){err.textContent=why(x)}btn.disabled=false};
 
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({month,who,q:$('#q').value,s1:$('#s1').value,s2:$('#s2').value,ed:$('#ed').open?{cur,f:{...readEd(),touched:dayTouched}}:null,sd:$('#sd').open?{rows,name:$('#gn').value,budget:$('#gb').value}:null}));
+hot?.snapshot?.(()=>({month,sel,who,q:$('#q').value,s1:$('#s1').value,s2:$('#s2').value,ed:$('#ed').open?{cur,f:{...readEd(),touched:dayTouched}}:null,sd:$('#sd').open?{rows,name:$('#gn').value,budget:$('#gb').value}:null}));
 async function start(s){
- s=s||{};if(s.month)month=s.month;who=s.who||'';$('#q').value=s.q||'';$('#s1').value=s.s1||'';$('#s2').value=s.s2||'';
+ s=s||{};if(s.month)month=s.month;if(s.sel!=null)sel=s.sel;who=s.who||'';$('#q').value=s.q||'';$('#s1').value=s.s1||'';$('#s2').value=s.s2||'';
  const late='가계부를 아직 불러오지 못했어요. 인터넷 연결과 로그인을 확인해 주세요.';
  timer=setTimeout(()=>note(late),10000);
  db=await window.claude?.use?.('db');
