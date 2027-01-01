@@ -3,7 +3,7 @@ const C='gagyebu-1',F=['./','index.html','boot.js','firebase-app-compat.js','fir
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('gagyebu-')&&k!==C)await caches.delete(k);await clients.claim()})()));
 self.addEventListener('fetch',e=>{
- if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+ if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin||e.request.url.includes('.apk'))return;
  e.respondWith((async()=>{const c=await caches.open(C),old=await c.match(e.request,{ignoreSearch:true});
   const net=fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r});
   if(!old)return net;net.catch(()=>{});

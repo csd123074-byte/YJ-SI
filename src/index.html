@@ -220,7 +220,7 @@ function drawCal(E){
  $('#cal').innerHTML=h;if(had)$$('#cal button').find(b=>b.dataset.d===had)?.focus();
 }
 function item(e){
- const t=e.memo||e.cat,s=[e.memo&&e.cat,e.type==='out'?(joint(e)?'공동':'개인'):'수입',nm(owner(e)),payText(e)].filter(Boolean).join(', ');
+ const t=e.memo||e.cat,s=[e.memo&&e.cat,e.type==='out'?(joint(e)?'공동':'개인'):'수입',nm(owner(e)),payText(e),e.auto&&'자동'].filter(Boolean).join(', ');
  return `<button class="item" data-id="${esc(e.id)}">${face(owner(e),e.cat)}<span><strong>${esc(t)}</strong><small>${esc(s)}</small></span><b class="num ${e.type==='in'?'in':''}">${e.type==='in'?'+':''}${won(e.amount)}</b></button>`;
 }
 function draw(){
@@ -241,7 +241,7 @@ function draw(){
  const fk=members.map(m=>m.id+m.name).join();
  if($('#fw').dataset.k!==fk){$('#fw').dataset.k=fk;$('#fw').innerHTML=[{id:'',name:'전체'},{id:'joint',name:'공동'},...members.map(m=>({id:m.id,name:m.name+' 개인'}))].map(m=>`<label><input type="radio" name="fw" value="${esc(m.id)}" ${m.id===who?'checked':''}><span>${esc(m.name)}</span></label>`).join('')}
  const q=$('#q').value.trim().toLowerCase();
- let L=(q?entries.filter(e=>[e.memo,e.cat,nm(owner(e)),e.type==='out'?(joint(e)?'공동':'개인'):'수입',payText(e),e.amount].join(' ').toLowerCase().includes(q)):inM).filter(fits);
+ let L=(q?entries.filter(e=>[e.memo,e.cat,nm(owner(e)),e.type==='out'?(joint(e)?'공동':'개인'):'수입',payText(e),e.auto?'자동':'',e.amount].join(' ').toLowerCase().includes(q)):inM).filter(fits);
  $('#cal').hidden=!!q;if(!q){drawCal(L);if(sel)L=L.filter(e=>e.date===sel)}
  $('#add').textContent=sel&&sel!==today()?`${+sel.slice(5,7)}월 ${+sel.slice(8)}일에 기록하기`:'기록하기';
  L.sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);

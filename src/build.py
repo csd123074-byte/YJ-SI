@@ -14,12 +14,13 @@ m=re.search(r':root\{color-scheme:light dark;(.*?)\}\n.*\n',s);v=re.findall(r'(-
 s=s.replace(m[0],':root{color-scheme:light dark;'+';'.join(f'{k}:{a}' for k,a,_ in v)+'}\n@media(prefers-color-scheme:dark){:root{'+';'.join(f'{k}:{b}' for k,_,b in v)+'}}\n')
 r('</style>','''#setup{max-width:600px;padding-block:32px 80px}#setup>div{display:grid;gap:16px}#setup h2{font-size:28px}#setup ol{padding-left:22px;margin:0;display:grid;gap:14px}#setup a{color:var(--blue)}
 pre{background:var(--field);padding:12px;border-radius:18px;overflow-x:auto;font-size:13px;user-select:all}
-.file{position:relative;min-height:44px;display:grid;place-items:center;background:var(--field);border-radius:18px;font-family:'Jua','Pretendard Variable',sans-serif}.file input{position:absolute;inset:0;opacity:0;height:100%}.file:focus-within{outline:2px solid var(--act)}
+.file{position:relative;min-height:44px;display:grid;place-items:center;background:var(--field);border-radius:18px;font-family:'Jua','Pretendard Variable',sans-serif}.file{color:inherit;text-decoration:none}.file input{position:absolute;inset:0;opacity:0;height:100%}.file:focus-within{outline:2px solid var(--act)}
 </style>''')
 r('<section id="start"',(A/'setup.html').read_text()+'<section id="start"')
 r('전체 내역 CSV로 받기</button>','''전체 내역 CSV로 받기</button>
  <label class="file">CSV에서 내역 가져오기<input id="imp" type="file" accept=".csv,text/csv"></label>
  <button type="button" id="inv">배우자에게 초대 코드 보내기</button><p class="soft">코드를 아는 사람은 누구나 가계부를 보고 고칠 수 있어요. 배우자에게만 보내고, 폰을 바꿀 때를 위해 따로 보관해 두세요.</p>
+ <a class="file" id="apk" href="gagyebu-alrim.apk" download>카드 알림 자동 기록 앱 받기 (안드로이드)</a><p class="soft">카드 결제 알림을 읽어 자동으로 적어 주는 도우미 앱이에요. 설치한 뒤 초대 코드를 넣으세요.</p>
  <button type="button" id="out" class="del">이 기기에서 연결 끊기</button>''')
 r("({invalid_argument:'이 가계부에 쓸 권한이 없어요. 만든 사람에게 편집 권한을 부탁해 주세요.',quota_exceeded:'저장 공간이 가득 찼어요. 오래된 내역을 지워 주세요.'})","({'permission-denied':'저장소가 접근을 막았어요. Firebase 규칙을 확인해 주세요.','resource-exhausted':'오늘 쓸 수 있는 무료 한도를 넘었어요. 내일 다시 시도해 주세요.'})")
 r('가계부를 아직 불러오지 못했어요. 인터넷 연결과 로그인을 확인해 주세요.','인터넷에 연결되지 않았어요. 새로 적은 내역은 이 기기에 저장했다가 연결되면 올려요.')
@@ -38,4 +39,5 @@ r('<title>함께 쓰는 가계부</title>','<title>가계부 미리보기</title
 r('<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="boot.js"></script>','<script>'+(A/'preview.js').read_text()+'</script>')
 r('<main class="wrap" id="app" hidden>','<p class="wrap soft" style="padding-top:12px">미리보기예요. 예시 내역이라 실제 가계부에는 저장되지 않아요.</p>\n<main class="wrap" id="app" hidden>')
 s=s.replace('window.claude','window.DEMO')
+r(' href="gagyebu-alrim.apk" download','')
 (R/'preview').mkdir(exist_ok=True);(R/'preview/index.html').write_text(s)
