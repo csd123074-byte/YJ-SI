@@ -11,11 +11,13 @@ $('#imp').onchange=async ev=>{const f=ev.target.files[0],err=$('#gf .err');ev.ta
  const K={'공동지출':'joint','개인지출':'own','수입':''},R=parseCsv(await f.text()),H=R.shift()||[];
  const I=['날짜','종류','금액','분류','메모','사람'].map(h=>H.indexOf(h));
  if(I.includes(-1))return err.textContent='이 가계부에서 받은 CSV 파일이 아니에요.';
+ const ip=H.indexOf('결제 방법'),ii=H.indexOf('할부 개월');
  const seen={},ids=Object.fromEntries(members.map(m=>[m.name,m.id]));let ok=0,bad=0;err.textContent='가져오는 중이에요';
  try{for(const r of R){const [date,t,a,cat,memo0,name]=I.map(i=>r[i]),amount=Number(a),memo=memo0?.replace(/^'(?=[=+\-@])/,'')||'';
   if(!(t in K)||!/^\d{4}-\d\d-\d\d$/.test(date)||!(amount>0)||!name){bad++;continue}
   if(!ids[name]){const d=db.collection('members').doc();await d.set({name,at:Date.now()});ids[name]=d.id}
+  const pay=K[t]&&r[ip]||'',inst=Number(r[ii])||1;
   const k=hash(r.join('|'));seen[k]=(seen[k]||0)+1;
   // 같은 파일을 두 번 가져와도 겹치지 않게 내용으로 id를 정한다
-  await db.doc(`entries/csv-${k}-${seen[k]}`).set({type:K[t]?'out':'in',...(K[t]?{kind:K[t]}:{}),amount,cat,date,memo,by:ids[name],at:Date.parse(date)+ok});ok++}
+  await db.doc(`entries/csv-${k}-${seen[k]}`).set({type:K[t]?'out':'in',...(K[t]?{kind:K[t]}:{}),...(pay?{pay}:{}),...(pay&&inst>1?{inst}:{}),amount,cat,date,memo,by:ids[name],at:Date.parse(date)+ok});ok++}
   $('#sd').close();toast(`${ok}건을 가져왔어요`+(bad?`. ${bad}건은 읽지 못했어요`:''))}catch(e){err.textContent=why(e)}};
