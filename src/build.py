@@ -6,7 +6,7 @@ def r(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:60]);s=s.replace(a,b)
 s=re.sub(r'<meta name="claude:search".*?>\n','',s);
-r('<style>','''<meta name="robots" content="noindex"><meta name="theme-color" content="#ffd6dd">
+r('<style>','''<meta name="robots" content="noindex"><meta name="theme-color" content="#ffdcbd">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="가계부"><style>''')
 # light-dark()를 모르는 브라우저도 있어 미디어 쿼리로 바꾼다
@@ -14,7 +14,7 @@ m=re.search(r':root\{color-scheme:light dark;(.*?)\}\n.*\n',s);v=re.findall(r'(-
 s=s.replace(m[0],':root{color-scheme:light dark;'+';'.join(f'{k}:{a}' for k,a,_ in v)+'}\n@media(prefers-color-scheme:dark){:root{'+';'.join(f'{k}:{b}' for k,_,b in v)+'}}\n')
 r('</style>','''#setup{max-width:600px;padding-block:32px 80px}#setup>div{display:grid;gap:16px}#setup h2{font-size:28px}#setup ol{padding-left:22px;margin:0;display:grid;gap:14px}#setup a{color:var(--blue)}
 pre{background:var(--field);padding:12px;border-radius:18px;overflow-x:auto;font-size:13px;user-select:all}
-.file{position:relative;min-height:44px;display:grid;place-items:center;background:var(--field);border-radius:18px;font-family:'Jua','Pretendard Variable',sans-serif}.file input{position:absolute;inset:0;opacity:0;height:100%}.file:focus-within{outline:3px solid var(--blue)}
+.file{position:relative;min-height:44px;display:grid;place-items:center;background:var(--field);border-radius:18px;font-family:'Jua','Pretendard Variable',sans-serif}.file input{position:absolute;inset:0;opacity:0;height:100%}.file:focus-within{outline:2px solid var(--act)}
 </style>''')
 r('<section id="start"',(A/'setup.html').read_text()+'<section id="start"')
 r('전체 내역 CSV로 받기</button>','''전체 내역 CSV로 받기</button>
@@ -28,7 +28,7 @@ r('hot?.ready?hot.ready(start):start(hot?.data);',(A/'extra.js').read_text()+'wi
 r('<script>{\n','<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="boot.js"></script>\n<script>{\n')
 (W/'index.html').write_text(s)
 for f in('boot.js','sw.js'):shutil.copy(A/f,W/f)
-(W/'manifest.webmanifest').write_text(json.dumps({'name':'함께 쓰는 가계부','short_name':'가계부','lang':'ko','start_url':'./','scope':'./','display':'standalone','background_color':'#ffd6dd','theme_color':'#ffd6dd','icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]},ensure_ascii=False,indent=1))
+(W/'manifest.webmanifest').write_text(json.dumps({'name':'함께 쓰는 가계부','short_name':'가계부','lang':'ko','start_url':'./','scope':'./','display':'standalone','background_color':'#ffdcbd','theme_color':'#ffdcbd','icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]},ensure_ascii=False,indent=1))
 # Claude 대화창 옆에 띄우는 한 파일짜리 미리보기. 저장소에는 올리지 않는다
 i=s.index('<meta name="robots"');j=s.index('<style>',i)
 s=s[:i]+'<meta name="claude:search" content="설치형 공유 가계부 앱의 화면 미리보기. 예시 내역으로 한 달 달력에서 날짜별 지출과 수입 기록, 월별 합계, 공동지출과 개인지출을 눌러 볼 수 있다. Preview of a shared household budget app with sample data.">\n'+s[j:]
