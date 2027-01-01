@@ -1,0 +1,31 @@
+"""src/에서 설치형 웹앱 docs/를 만든다: python3 src/build.py"""
+import json,re,shutil
+from pathlib import Path
+A=Path(__file__).parent;R=A.parent;W=R/'docs';s=(A/'index.html').read_text()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:60]);s=s.replace(a,b)
+s=re.sub(r'<meta name="claude:search".*?>\n','',s);s=re.sub(r'<link rel="stylesheet" href="https://fonts.*?>\n','',s)
+r('<style>','''<meta name="robots" content="noindex"><meta name="theme-color" content="#ffd02e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="가계부"><style>''')
+# light-dark()를 모르는 브라우저도 있어 미디어 쿼리로 바꾼다
+m=re.search(r':root\{color-scheme:light dark;(.*?)\}\n.*\n',s);v=re.findall(r'(--\w+):light-dark\((.*?),(.*?)\)',m[1])
+s=s.replace(m[0],':root{color-scheme:light dark;'+';'.join(f'{k}:{a}' for k,a,_ in v)+'}\n@media(prefers-color-scheme:dark){:root{'+';'.join(f'{k}:{b}' for k,_,b in v)+'}}\n')
+r('</style>','''#setup{max-width:600px;padding-block:32px 80px}#setup>div{display:grid;gap:16px}#setup h2{font-size:28px}#setup ol{padding-left:22px;margin:0;display:grid;gap:14px}#setup a{color:var(--blue)}
+pre{background:var(--field);padding:12px;border-radius:8px;overflow-x:auto;font-size:13px;user-select:all}
+.file{position:relative;min-height:44px;display:grid;place-items:center;background:var(--field);border-radius:8px;font-weight:500}.file input{position:absolute;inset:0;opacity:0;height:100%}.file:focus-within{outline:3px solid var(--blue)}
+</style>''')
+r('<section id="start"',(A/'setup.html').read_text()+'<section id="start"')
+r('전체 내역 CSV로 받기</button>','''전체 내역 CSV로 받기</button>
+ <label class="file">CSV에서 내역 가져오기<input id="imp" type="file" accept=".csv,text/csv"></label>
+ <button type="button" id="inv">배우자에게 초대 코드 보내기</button><p class="soft">코드를 아는 사람은 누구나 가계부를 보고 고칠 수 있어요. 배우자에게만 보내고, 폰을 바꿀 때를 위해 따로 보관해 두세요.</p>
+ <button type="button" id="out" class="del">이 기기에서 연결 끊기</button>''')
+r("({invalid_argument:'이 가계부에 쓸 권한이 없어요. 만든 사람에게 편집 권한을 부탁해 주세요.',quota_exceeded:'저장 공간이 가득 찼어요. 오래된 내역을 지워 주세요.'})","({'permission-denied':'저장소가 접근을 막았어요. Firebase 규칙을 확인해 주세요.','resource-exhausted':'오늘 쓸 수 있는 무료 한도를 넘었어요. 내일 다시 시도해 주세요.'})")
+r('가계부를 아직 불러오지 못했어요. 인터넷 연결과 로그인을 확인해 주세요.','인터넷에 연결되지 않았어요. 새로 적은 내역은 이 기기에 저장했다가 연결되면 올려요.')
+r('연결이 끊겼어요. 페이지를 새로 열어 주세요.','가계부에 연결할 수 없어요. Firebase 규칙이 바뀌지 않았는지 확인해 주세요.')
+r('hot?.ready?hot.ready(start):start(hot?.data);',(A/'extra.js').read_text()+'window.BOOT.then(()=>start());')
+r('<script>{\n','<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="boot.js"></script>\n<script>{\n')
+(W/'index.html').write_text(s)
+for f in('boot.js','sw.js'):shutil.copy(A/f,W/f)
+(W/'manifest.webmanifest').write_text(json.dumps({'name':'함께 쓰는 가계부','short_name':'가계부','lang':'ko','start_url':'./','scope':'./','display':'standalone','background_color':'#ffd02e','theme_color':'#ffd02e','icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]},ensure_ascii=False,indent=1))
