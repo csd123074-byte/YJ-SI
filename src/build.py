@@ -7,8 +7,8 @@ def r(a,b):
     assert s.count(a)==1,(s.count(a),a[:60]);s=s.replace(a,b)
 s=re.sub(r'<meta name="claude:search".*?>\n','',s);
 r('<style>','''<meta name="robots" content="noindex"><meta name="theme-color" content="#ffdcbd">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="가계부"><style>''')
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="pair-192.png"><link rel="apple-touch-icon" href="pair-180.png">
+<meta name="apple-mobile-web-app-title" content="공동가계부"><style>''')
 # light-dark()를 모르는 브라우저도 있어 미디어 쿼리로 바꾼다
 m=re.search(r':root\{color-scheme:light dark;(.*?)\}\n.*\n',s);v=re.findall(r'(--\w+):light-dark\((.*?),(.*?)\)',m[1])
 s=s.replace(m[0],':root{color-scheme:light dark;'+';'.join(f'{k}:{a}' for k,a,_ in v)+'}\n@media(prefers-color-scheme:dark){:root{'+';'.join(f'{k}:{b}' for k,_,b in v)+'}}\n')
@@ -29,13 +29,13 @@ r('hot?.ready?hot.ready(start):start(hot?.data);',(A/'extra.js').read_text()+'wi
 r('<script>{\n','<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="boot.js"></script>\n<script>{\n')
 (W/'index.html').write_text(s)
 for f in('boot.js','sw.js'):shutil.copy(A/f,W/f)
-(W/'manifest.webmanifest').write_text(json.dumps({'name':'함께 쓰는 가계부','short_name':'가계부','lang':'ko','start_url':'./','scope':'./','display':'standalone','background_color':'#ffdcbd','theme_color':'#ffdcbd','icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]},ensure_ascii=False,indent=1))
+(W/'manifest.webmanifest').write_text(json.dumps({'name':'공동가계부','short_name':'공동가계부','lang':'ko','start_url':'./','scope':'./','display':'standalone','background_color':'#ffdcbd','theme_color':'#ffdcbd','icons':[{'src':f'pair-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]},ensure_ascii=False,indent=1))
 # Claude 대화창 옆에 띄우는 한 파일짜리 미리보기. 저장소에는 올리지 않는다
 i=s.index('<meta name="robots"');j=s.index('<style>',i)
 s=s[:i]+'<meta name="claude:search" content="설치형 공유 가계부 앱의 화면 미리보기. 예시 내역으로 한 달 달력에서 날짜별 지출과 수입 기록, 월별 합계, 공동지출과 개인지출을 눌러 볼 수 있다. Preview of a shared household budget app with sample data.">\n'+s[j:]
 css=lambda n:';'.join(f'{x[0]}:{x[n]}' for x in v)
 r('</style>',f':root[data-theme=light]{{color-scheme:light;{css(1)}}}:root[data-theme=dark]{{color-scheme:dark;{css(2)}}}\n</style>')
-r('<title>함께 쓰는 가계부</title>','<title>가계부 미리보기</title>')
+r('<title>공동가계부</title>','<title>가계부 미리보기</title>')
 r('<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="boot.js"></script>','<script>'+(A/'preview.js').read_text()+'</script>')
 r('<main class="wrap" id="app" hidden>','<p class="wrap soft" style="padding-top:12px">미리보기예요. 예시 내역이라 실제 가계부에는 저장되지 않아요.</p>\n<main class="wrap" id="app" hidden>')
 s=s.replace('window.claude','window.DEMO')

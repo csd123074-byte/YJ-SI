@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(0, 0, 0, dp(40));
         sc.addView(box); setContentView(sc);
 
-        TextView head = text("가계부 알림 도우미", 24, INK);
+        TextView head = text("공동가계부 알림 도우미", 24, INK);
         head.setBackgroundColor(BAND); head.setPadding(dp(20), dp(24), dp(20), dp(20));
         box.addView(head, new LinearLayout.LayoutParams(-1, -2));
         status = put(text("", 17, INK), 16);
@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
         listApps(false);
 
         title("4. 알림 읽기 허용");
-        put(text("목록에서 '가계부 알림 도우미'를 켜 주세요. '제한된 설정'이라고 막히면 아래 앱 정보를 열고 오른쪽 위 ⋮에서 '제한된 설정 허용'을 누른 뒤 다시 켜세요.", 15, SOFT), 4);
+        put(text("목록에서 '공동가계부 알림 도우미'를 켜 주세요. '제한된 설정'이라고 막히면 아래 앱 정보를 열고 오른쪽 위 ⋮에서 '제한된 설정 허용'을 누른 뒤 다시 켜세요.", 15, SOFT), 4);
         button("알림 접근 설정 열기", new View.OnClickListener() { public void onClick(View v) { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); } });
         button("앱 정보 열기", new View.OnClickListener() { public void onClick(View v) { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } });
 

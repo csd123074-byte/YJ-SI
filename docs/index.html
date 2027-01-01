@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>함께 쓰는 가계부</title>
+<title>공동가계부</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#ffdcbd">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="가계부"><style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="pair-192.png"><link rel="apple-touch-icon" href="pair-180.png">
+<meta name="apple-mobile-web-app-title" content="공동가계부"><style>
 :root{color-scheme:light dark;--bg:#fffaf5;--ink:#4a352b;--soft:#7d6556;--line:#f7e5d6;--field:#fff0e2;--band:#ffdcbd;--hs:#7d5038;--acc:#ffb57d;--onacc:#4a2c18;--act:#b0501a;--tint:#ffe6cf;--undo:#ffcfa6;--red:#c43d2c;--blue:#35689f}
 @media(prefers-color-scheme:dark){:root{--bg:#201813;--ink:#fbeee4;--soft:#cbb3a3;--line:#3c2e25;--field:#32261e;--band:#4d3524;--hs:#f0cdb2;--acc:#ffb57d;--onacc:#4a2c18;--act:#ffb57d;--tint:#573b27;--undo:#a84a15;--red:#ff9f92;--blue:#a8ccf5}}
 html{--heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 33'%3E%3Cpath d='M17 32C6 25 1 19 1 11.500A9 9 0 0 1 17 6a9 9 0 0 1 16 5.500C33 19 28 25 17 32z'/%3E%3C/svg%3E")}
@@ -102,7 +102,7 @@ pre{background:var(--field);padding:12px;border-radius:18px;overflow-x:auto;font
 .file{position:relative;min-height:44px;display:grid;place-items:center;background:var(--field);border-radius:18px;font-family:'Jua','Pretendard Variable',sans-serif}.file{color:inherit;text-decoration:none}.file input{position:absolute;inset:0;opacity:0;height:100%}.file:focus-within{outline:2px solid var(--act)}
 </style></head><body>
 <header><div class="wrap">
- <div class="row"><h1 id="name">함께 쓰는 가계부</h1><div class="acts"><button id="find" aria-expanded="false" hidden>찾기</button><button id="set" hidden>설정</button></div></div>
+ <div class="row"><h1 id="name">공동가계부</h1><div class="acts"><button id="find" aria-expanded="false" hidden>찾기</button><button id="set" hidden>설정</button></div></div>
  <div id="top" hidden>
   <div class="month"><button id="prev" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="mon"></b><button id="next" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button id="now">이번 달</button></div>
   <div class="sum"><div class="hero"><div><p>쓴 돈</p><p id="spent" class="num"></p></div>
@@ -139,7 +139,7 @@ pre{background:var(--field);padding:12px;border-radius:18px;overflow-x:auto;font
  <h2>누구와 함께 쓰나요?</h2><p>이름이나 별명을 적어 주세요. 나중에 설정에서 바꾸거나 더할 수 있어요.</p>
  <form id="sf"><div class="f"><label for="s1">내 이름</label><input id="s1" maxlength="12" required></div>
  <div class="f"><label for="s2">함께 쓰는 사람</label><input id="s2" maxlength="12"></div>
- <p class="err" role="alert"></p><button class="main">가계부 시작하기</button></form></section>
+ <p class="err" role="alert"></p><button class="main">공동가계부 시작하기</button></form></section>
 <main class="wrap" id="app" hidden>
  <div id="vc"><div id="fc"><input id="q" type="search" placeholder="모든 달에서 찾기" aria-label="내역 찾기" hidden><fieldset class="chips" id="fw" aria-label="공동과 개인으로 보기"></fieldset></div>
   <div class="view"><div id="cal" class="cal num" aria-label="달력에서 날짜 고르기"></div><div id="list"></div></div></div>
@@ -249,7 +249,7 @@ function draw(){
  $('#load').hidden=true;
  const has=members.length>0;
  $('#start').hidden=has;for(const s of['#app','#top','#set','#nav'])$(s).hidden=!has;tab();
- $('#name').textContent=conf.name||'함께 쓰는 가계부';
+ $('#name').textContent=conf.name||'공동가계부';
  if(!has)return;
  if(who&&who!=='joint'&&!mem(who))who='';
  const [y,m]=month.split('-'),inM=entries.filter(e=>e.date.startsWith(month));

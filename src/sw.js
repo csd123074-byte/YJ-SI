@@ -1,5 +1,5 @@
 // 온라인이면 최신 파일을, 느리거나 끊기면 저장해 둔 파일을 쓴다
-const C='gagyebu-1',F=['./','index.html','boot.js','firebase-app-compat.js','firebase-firestore-compat.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const C='gagyebu-2',F=['./','index.html','boot.js','firebase-app-compat.js','firebase-firestore-compat.js','manifest.webmanifest','pair-192.png','pair-512.png','pair-180.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('gagyebu-')&&k!==C)await caches.delete(k);await clients.claim()})()));
 self.addEventListener('fetch',e=>{
