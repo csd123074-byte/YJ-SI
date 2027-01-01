@@ -29,3 +29,13 @@ r('<script>{\n','<script src="firebase-app-compat.js"></script><script src="fire
 (W/'index.html').write_text(s)
 for f in('boot.js','sw.js'):shutil.copy(A/f,W/f)
 (W/'manifest.webmanifest').write_text(json.dumps({'name':'함께 쓰는 가계부','short_name':'가계부','lang':'ko','start_url':'./','scope':'./','display':'standalone','background_color':'#ffd02e','theme_color':'#ffd02e','icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]},ensure_ascii=False,indent=1))
+# Claude 대화창 옆에 띄우는 한 파일짜리 미리보기. 저장소에는 올리지 않는다
+i=s.index('<meta name="robots"');j=s.index('<style>',i)
+s=s[:i]+'<meta name="claude:search" content="설치형 공유 가계부 앱의 화면 미리보기. 예시 내역으로 지출과 수입 기록, 월별 합계, 공동지출과 개인지출을 눌러 볼 수 있다. Preview of a shared household budget app with sample data.">\n'+s[j:]
+css=lambda n:';'.join(f'{x[0]}:{x[n]}' for x in v)
+r('</style>',f':root[data-theme=light]{{color-scheme:light;{css(1)}}}:root[data-theme=dark]{{color-scheme:dark;{css(2)}}}\n</style>')
+r('<title>함께 쓰는 가계부</title>','<title>가계부 미리보기</title>')
+r('<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="boot.js"></script>','<script>'+(A/'preview.js').read_text()+'</script>')
+r('<main class="wrap" id="app" hidden>','<p class="wrap soft" style="padding-top:12px">미리보기예요. 예시 내역이라 실제 가계부에는 저장되지 않아요.</p>\n<main class="wrap" id="app" hidden>')
+s=s.replace('window.claude','window.DEMO')
+(R/'preview').mkdir(exist_ok=True);(R/'preview/index.html').write_text(s)
